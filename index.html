@@ -76,7 +76,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line)}
 
 <section class="card">
   <h2 style="font-size:26px;margin-bottom:6px">Confirma tu asistencia</h2>
-  <p class="mine" id="mine">Puedes cambiar tu respuesta desde este mismo dispositivo.</p>
+  <p class="mine" id="mine">Revisa bien antes de enviar: solo puedes responder una vez.</p>
   <form id="form" novalidate>
     <div class="fld">
       <label class="l" for="nombre">Nombre</label>
@@ -107,7 +107,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line)}
 <script>
 {
 // 👇 Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec)
-const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzl5QbvaBDsY-a4X0PsCOEu7U_PHE2nKrBrwoucEZ5yi3NP1S5YVbC6TFv1uKpqCeul/exec';
+const URL_SCRIPT = 'PEGA_AQUI_TU_URL';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,10 +143,16 @@ const pick = v => { choice = v; for (const o of document.querySelectorAll('.yn b
 
 for (const b of document.querySelectorAll('.yn button')) b.addEventListener('click', () => pick(b.dataset.v));
 
-// Si ya respondió desde este dispositivo, rellena el formulario
+// Bloquea el formulario y muestra la respuesta que ya se envió
+function bloquear(r) {
+  $('nombre').value = r.nombre; $('area').value = r.area; pick(r.asiste);
+  for (const el of $('form').querySelectorAll('input,button')) el.disabled = true;
+  send.textContent = 'Respuesta enviada';
+  $('mine').textContent = 'Ya respondiste desde este dispositivo. La respuesta no se puede cambiar.';
+}
 try {
   const prev = JSON.parse(store.get('posada_resp') || 'null');
-  if (prev) { $('nombre').value = prev.nombre; $('area').value = prev.area; pick(prev.asiste); send.textContent = 'Actualizar respuesta'; $('mine').textContent = 'Ya respondiste. Puedes cambiar tu respuesta cuando quieras.'; }
+  if (prev) bloquear(prev);
 } catch (e) {}
 
 function mostrar(total) {
@@ -178,11 +184,14 @@ $('form').addEventListener('submit', async e => {
     // text/plain evita el bloqueo CORS de Apps Script
     const r = await fetch(URL_SCRIPT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ id: myId, nombre, area, asiste: choice }) });
     const d = await r.json();
+    if (d.ya) { saving = false; send.disabled = false; return say('Ya hay una respuesta registrada con ese nombre. Si es un error, avisa al organizador.', 'err'); }
     if (!d.ok) throw new Error(d.error);
-    store.set('posada_resp', JSON.stringify({ nombre, area, asiste: choice }));
+    const resp = { nombre, area, asiste: choice };
+    store.set('posada_resp', JSON.stringify(resp));
+    bloquear(resp);
     say(choice === 'si' ? '¡Listo! Te esperamos en la posada.' : 'Listo, gracias por avisar.', 'ok');
-    send.textContent = 'Actualizar respuesta';
     cargar();
+    return;
   } catch (err) {
     say('No se pudo guardar. Intenta de nuevo.', 'err');
   }
