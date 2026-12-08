@@ -40,6 +40,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .msg{margin:12px 0 0;font-weight:700;min-height:1.5em}
 .msg.ok{color:var(--si)}.msg.err{color:var(--no)}
 .mine{font-size:14px;color:var(--soft);margin:0 0 16px}
+.count{text-align:center;display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap}
+.count b{font-size:clamp(40px,9vw,56px);font-weight:800;line-height:1;color:light-dark(#c8102e,#ff6b6b)}
+.count span{font-weight:700;color:var(--soft);font-size:17px}
 .tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .t{border-radius:14px;padding:12px;background:var(--field);text-align:center}
 .t b{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:clamp(28px,6vw,38px);line-height:1}
@@ -81,8 +84,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line)}
     </div>
     <div class="fld">
       <label class="l" for="area">Área</label>
-      <input type="text" id="area" list="areas" maxlength="60" placeholder="Ej. Sistemas, Administración…">
-      <datalist id="areas"></datalist>
+      <input type="text" id="area" maxlength="60" placeholder="Ej. Sistemas, Administración…">
     </div>
     <div class="fld" role="group" aria-labelledby="ql">
       <span class="ql" id="ql">¿Asistirás a la posada?</span>
@@ -96,26 +98,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--line)}
   </form>
 </section>
 
-<section class="res">
-  <h2 style="font-size:26px">Respuestas</h2>
-  <div class="tally">
-    <div class="t si"><b id="nSi">0</b><span>Sí asistirán</span></div>
-    <div class="t no"><b id="nNo">0</b><span>No asistirán</span></div>
-    <div class="t"><b id="nAll">0</b><span>Respuestas</span></div>
-  </div>
-  <div class="bar" aria-hidden="true"><i id="barSi" style="width:0"></i></div>
-  <div class="tools">
-    <button class="chip" data-f="all" aria-pressed="true">Todas</button>
-    <button class="chip" data-f="si" aria-pressed="false">Sí</button>
-    <button class="chip" data-f="no" aria-pressed="false">No</button>
-    <button class="chip" id="reload">Actualizar</button>
-  </div>
-  <p class="note" id="byArea" style="margin:0 0 10px"></p>
-  <table class="stack">
-    <thead><tr><th>Nombre</th><th>Área</th><th>Asistencia</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <p class="empty" id="empty">Cargando respuestas…</p>
+<section class="res count">
+  <b id="nAll">–</b>
+  <span id="nLbl">respuestas hasta ahora</span>
 </section>
 </div>
 
@@ -151,18 +136,12 @@ $('snow').innerHTML = sn;
 let myId = store.get('posada_id');
 if (!myId) { myId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('posada_id', myId); }
 
-let rows = [], filter = 'all', choice = null, loaded = false, saving = false;
+let choice = null, saving = false;
 const msg = $('msg'), send = $('send');
 const say = (t, k) => { msg.textContent = t; msg.className = 'msg' + (k ? ' ' + k : ''); };
 const pick = v => { choice = v; for (const o of document.querySelectorAll('.yn button')) o.setAttribute('aria-pressed', o.dataset.v === v); };
 
 for (const b of document.querySelectorAll('.yn button')) b.addEventListener('click', () => pick(b.dataset.v));
-for (const c of document.querySelectorAll('.chip[data-f]')) c.addEventListener('click', () => {
-  filter = c.dataset.f;
-  for (const o of document.querySelectorAll('.chip[data-f]')) o.setAttribute('aria-pressed', o === c);
-  render();
-});
-$('reload').addEventListener('click', cargar);
 
 // Si ya respondió desde este dispositivo, rellena el formulario
 try {
@@ -170,30 +149,20 @@ try {
   if (prev) { $('nombre').value = prev.nombre; $('area').value = prev.area; pick(prev.asiste); send.textContent = 'Actualizar respuesta'; $('mine').textContent = 'Ya respondiste. Puedes cambiar tu respuesta cuando quieras.'; }
 } catch (e) {}
 
-function render() {
-  const si = rows.filter(r => r.asiste === 'si').length, no = rows.length - si;
-  $('nSi').textContent = si; $('nNo').textContent = no; $('nAll').textContent = rows.length;
-  $('barSi').style.width = rows.length ? (si / rows.length * 100) + '%' : '0';
-  const areas = [...new Set(rows.map(r => r.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  $('areas').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
-  $('byArea').textContent = areas.length ? 'Confirmados por área: ' + areas.map(a => `${a} ${rows.filter(r => r.area === a && r.asiste === 'si').length}`).join(' · ') : '';
-  const list = rows.filter(r => filter === 'all' || r.asiste === filter).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  $('rows').innerHTML = list.map(r => `<tr><td><b>${esc(r.nombre)}</b></td><td>${esc(r.area)}</td><td><span class="pill ${r.asiste}">${r.asiste === 'si' ? 'Sí asistirá' : 'No asistirá'}</span></td></tr>`).join('');
-  const e = $('empty');
-  e.hidden = loaded && list.length > 0;
-  e.textContent = !loaded ? 'Cargando respuestas…' : rows.length ? 'Nadie en este filtro.' : 'Aún no hay respuestas. ¡Sé el primero!';
+function mostrar(total) {
+  $('nAll').textContent = total;
+  $('nLbl').textContent = total === 1 ? 'respuesta hasta ahora' : 'respuestas hasta ahora';
 }
 
 async function cargar() {
-  if (URL_SCRIPT.startsWith('PEGA')) { loaded = true; render(); $('empty').textContent = 'Falta configurar la URL del script en el archivo.'; return; }
+  if (URL_SCRIPT.startsWith('PEGA')) { $('nLbl').textContent = 'Falta configurar la URL del script'; return; }
   try {
     const r = await fetch(URL_SCRIPT);
     const d = await r.json();
     if (!d.ok) throw new Error(d.error);
-    rows = (d.rows || []).map(x => ({ nombre: String(x.nombre || ''), area: String(x.area || ''), asiste: x.asiste === 'si' ? 'si' : 'no' }));
-    loaded = true; render();
+    mostrar(Number(d.total) || 0);
   } catch (e) {
-    loaded = true; render(); $('empty').hidden = false; $('empty').textContent = 'No se pudieron cargar las respuestas. Intenta con “Actualizar”.';
+    $('nLbl').textContent = 'No se pudo cargar el conteo';
   }
 }
 
@@ -220,7 +189,6 @@ $('form').addEventListener('submit', async e => {
   saving = false; send.disabled = false;
 });
 
-render();
 cargar();
 }
 </script>
