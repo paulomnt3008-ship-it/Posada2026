@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asistencia a la posada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4a33,#071f17);--bg2:light-dark(#0a3424,#04140f);--card:light-dark(#fffdf8,#13261f);--ink:light-dark(#14261d,#eef6f0);--soft:light-dark(#5d6f65,#9fb8aa);--line:light-dark(#e6e0d2,#29443a);--acc:#c8102e;--gold:#e8b62c;--si:light-dark(#1b7a45,#5fd598);--no:light-dark(#b3261e,#ff8a80);--field:light-dark(#f7f3ea,#1a3229)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,var(--bg) 40%,var(--bg2));background-color:var(--bg2);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px) 56px;position:relative;z-index:1}
+.lights{display:block;width:100%;height:80px;position:relative;z-index:1}
+.lights .b{animation:tw 1.6s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:1}to{opacity:.35}}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+.hero{color:#fff;text-align:center;padding:8px 0 24px}
+.hero h1{font-size:clamp(40px,8vw,60px);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hero h1 .star{color:var(--gold)}
+.hero p{margin:8px 0 0;opacity:.92;font-weight:600}
+.card,.res{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,32px);box-shadow:0 18px 40px rgba(0,0,0,.35);border-top:6px solid var(--acc)}
+.card h2,.res h2{font-size:30px!important;color:light-dark(#c8102e,#ff6b6b)}
+.res{margin-top:28px}
+label.l,.ql{display:block;font-weight:800;margin:0 0 6px}
+.fld{margin-bottom:20px}
+input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{font:inherit;font-weight:800;font-size:17px;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.yn .dot{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;flex:none}
+.yn button[aria-pressed=true].si{background:var(--si);border-color:var(--si);color:#fff}
+.yn button[aria-pressed=true].no{background:var(--no);border-color:var(--no);color:#fff}
+.yn button[aria-pressed=true] .dot{background:#fff;border-color:#fff}
+.send{width:100%;margin-top:24px;font:inherit;font-weight:800;font-size:18px;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.send:disabled{opacity:.55;cursor:default}
+.msg{margin:12px 0 0;font-weight:700;min-height:1.5em}
+.msg.ok{color:var(--si)}.msg.err{color:var(--no)}
+.mine{font-size:14px;color:var(--soft);margin:0 0 16px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.t{border-radius:14px;padding:12px;background:var(--field);text-align:center}
+.t b{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:clamp(28px,6vw,38px);line-height:1}
+.t span{font-size:14px;color:var(--soft);font-weight:700}
+.t.si b{color:var(--si)}.t.no b{color:var(--no)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin-bottom:18px}
+.bar i{display:block;background:var(--si);transition:width .4s}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:800;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:12px;white-space:nowrap}
+.pill.si{background:color-mix(in srgb,var(--si) 18%,transparent);color:var(--si)}
+.pill.no{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
+.empty{color:var(--soft);text-align:center;padding:18px 0}
+.note{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<svg class="lights" id="lights" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="wrap">
+<header class="hero">
+  <h1><span class="star">★</span> ¿Vienes a la posada? <span class="star">★</span></h1>
+  <p>Déjanos tu nombre, tu área y si nos acompañas.</p>
+</header>
+
+<section class="card">
+  <h2 style="font-size:26px;margin-bottom:6px">Confirma tu asistencia</h2>
+  <p class="mine" id="mine">Puedes cambiar tu respuesta desde este mismo dispositivo.</p>
+  <form id="form" novalidate>
+    <div class="fld">
+      <label class="l" for="nombre">Nombre</label>
+      <input type="text" id="nombre" autocomplete="name" maxlength="80" placeholder="Tu nombre completo">
+    </div>
+    <div class="fld">
+      <label class="l" for="area">Área</label>
+      <input type="text" id="area" list="areas" maxlength="60" placeholder="Ej. Sistemas, Administración…">
+      <datalist id="areas"></datalist>
+    </div>
+    <div class="fld" role="group" aria-labelledby="ql">
+      <span class="ql" id="ql">¿Asistirás a la posada?</span>
+      <div class="yn">
+        <button type="button" class="si" data-v="si" aria-pressed="false"><span class="dot"></span>Sí asistiré</button>
+        <button type="button" class="no" data-v="no" aria-pressed="false"><span class="dot"></span>No asistiré</button>
+      </div>
+    </div>
+    <button class="send" id="send" type="submit">Enviar respuesta</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</section>
+
+<section class="res">
+  <h2 style="font-size:26px">Respuestas</h2>
+  <div class="tally">
+    <div class="t si"><b id="nSi">0</b><span>Sí asistirán</span></div>
+    <div class="t no"><b id="nNo">0</b><span>No asistirán</span></div>
+    <div class="t"><b id="nAll">0</b><span>Respuestas</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="barSi" style="width:0"></i></div>
+  <div class="tools">
+    <button class="chip" data-f="all" aria-pressed="true">Todas</button>
+    <button class="chip" data-f="si" aria-pressed="false">Sí</button>
+    <button class="chip" data-f="no" aria-pressed="false">No</button>
+    <button class="chip" id="reload">Actualizar</button>
+  </div>
+  <p class="note" id="byArea" style="margin:0 0 10px"></p>
+  <table class="stack">
+    <thead><tr><th>Nombre</th><th>Área</th><th>Asistencia</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty">Cargando respuestas…</p>
+</section>
+</div>
+
+<script>
+{
+// 👇 Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec)
+const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzl5QbvaBDsY-a4X0PsCOEu7U_PHE2nKrBrwoucEZ5yi3NP1S5YVbC6TFv1uKpqCeul/exec';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// Guirnalda de foquitos
+const cols = ['#ff3b3b','#ffd23f','#3ddc84','#4fb3ff','#ff8a00'];
+const yAt = x => 10 + 34 * Math.sin(Math.PI * ((x % 400) / 400));
+let lz = '<path d="' + Array.from({length: 121}, (_, i) => (i ? 'L' : 'M') + (i * 10) + ' ' + yAt(i * 10).toFixed(1)).join(' ') + '" stroke="#1d2b24" stroke-width="3" fill="none"/>';
+for (let i = 0; i < 24; i++) {
+  const x = 25 + i * 50, y = yAt(x), c = cols[i % cols.length];
+  lz += `<rect x="${x - 4}" y="${y - 1}" width="8" height="7" rx="1" fill="#2c3a33"/>` +
+        `<g class="b" style="animation-delay:${(i % 5) * -.33}s"><circle cx="${x}" cy="${y + 16}" r="13" fill="${c}" opacity=".25"/><ellipse cx="${x}" cy="${y + 15}" rx="6" ry="9" fill="${c}"/><ellipse cx="${x - 2}" cy="${y + 12}" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g>`;
+}
+$('lights').innerHTML = lz;
+
+// Nieve
+let sn = '';
+for (let i = 0; i < 45; i++) {
+  const sz = 2 + Math.random() * 4;
+  sn += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--dx:${(Math.random() * 60 - 30).toFixed(0)}px;animation-duration:${(8 + Math.random() * 10).toFixed(1)}s;animation-delay:${(-Math.random() * 18).toFixed(1)}s"></i>`;
+}
+$('snow').innerHTML = sn;
+
+// ID de este dispositivo, para poder actualizar la misma respuesta
+let myId = store.get('posada_id');
+if (!myId) { myId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('posada_id', myId); }
+
+let rows = [], filter = 'all', choice = null, loaded = false, saving = false;
+const msg = $('msg'), send = $('send');
+const say = (t, k) => { msg.textContent = t; msg.className = 'msg' + (k ? ' ' + k : ''); };
+const pick = v => { choice = v; for (const o of document.querySelectorAll('.yn button')) o.setAttribute('aria-pressed', o.dataset.v === v); };
+
+for (const b of document.querySelectorAll('.yn button')) b.addEventListener('click', () => pick(b.dataset.v));
+for (const c of document.querySelectorAll('.chip[data-f]')) c.addEventListener('click', () => {
+  filter = c.dataset.f;
+  for (const o of document.querySelectorAll('.chip[data-f]')) o.setAttribute('aria-pressed', o === c);
+  render();
+});
+$('reload').addEventListener('click', cargar);
+
+// Si ya respondió desde este dispositivo, rellena el formulario
+try {
+  const prev = JSON.parse(store.get('posada_resp') || 'null');
+  if (prev) { $('nombre').value = prev.nombre; $('area').value = prev.area; pick(prev.asiste); send.textContent = 'Actualizar respuesta'; $('mine').textContent = 'Ya respondiste. Puedes cambiar tu respuesta cuando quieras.'; }
+} catch (e) {}
+
+function render() {
+  const si = rows.filter(r => r.asiste === 'si').length, no = rows.length - si;
+  $('nSi').textContent = si; $('nNo').textContent = no; $('nAll').textContent = rows.length;
+  $('barSi').style.width = rows.length ? (si / rows.length * 100) + '%' : '0';
+  const areas = [...new Set(rows.map(r => r.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('areas').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
+  $('byArea').textContent = areas.length ? 'Confirmados por área: ' + areas.map(a => `${a} ${rows.filter(r => r.area === a && r.asiste === 'si').length}`).join(' · ') : '';
+  const list = rows.filter(r => filter === 'all' || r.asiste === filter).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  $('rows').innerHTML = list.map(r => `<tr><td><b>${esc(r.nombre)}</b></td><td>${esc(r.area)}</td><td><span class="pill ${r.asiste}">${r.asiste === 'si' ? 'Sí asistirá' : 'No asistirá'}</span></td></tr>`).join('');
+  const e = $('empty');
+  e.hidden = loaded && list.length > 0;
+  e.textContent = !loaded ? 'Cargando respuestas…' : rows.length ? 'Nadie en este filtro.' : 'Aún no hay respuestas. ¡Sé el primero!';
+}
+
+async function cargar() {
+  if (URL_SCRIPT.startsWith('PEGA')) { loaded = true; render(); $('empty').textContent = 'Falta configurar la URL del script en el archivo.'; return; }
+  try {
+    const r = await fetch(URL_SCRIPT);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error);
+    rows = (d.rows || []).map(x => ({ nombre: String(x.nombre || ''), area: String(x.area || ''), asiste: x.asiste === 'si' ? 'si' : 'no' }));
+    loaded = true; render();
+  } catch (e) {
+    loaded = true; render(); $('empty').hidden = false; $('empty').textContent = 'No se pudieron cargar las respuestas. Intenta con “Actualizar”.';
+  }
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nombre = $('nombre').value.trim().replace(/\s+/g, ' '), area = $('area').value.trim().replace(/\s+/g, ' ');
+  if (!nombre) return say('Escribe tu nombre.', 'err'), $('nombre').focus();
+  if (!area) return say('Escribe tu área.', 'err'), $('area').focus();
+  if (!choice) return say('Elige si asistirás o no.', 'err');
+  if (saving) return;
+  saving = true; send.disabled = true; say('Guardando…');
+  try {
+    // text/plain evita el bloqueo CORS de Apps Script
+    const r = await fetch(URL_SCRIPT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ id: myId, nombre, area, asiste: choice }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error);
+    store.set('posada_resp', JSON.stringify({ nombre, area, asiste: choice }));
+    say(choice === 'si' ? '¡Listo! Te esperamos en la posada.' : 'Listo, gracias por avisar.', 'ok');
+    send.textContent = 'Actualizar respuesta';
+    cargar();
+  } catch (err) {
+    say('No se pudo guardar. Intenta de nuevo.', 'err');
+  }
+  saving = false; send.disabled = false;
+});
+
+render();
+cargar();
+}
+</script>
+</body>
+</html>
